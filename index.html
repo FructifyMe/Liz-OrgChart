@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Retail IT & Org Architecture Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutrals & Professional Slate -->
+    <!-- Application Structure Plan: 
+         1. Executive Dashboard: High-level comparative metrics (Headcount, Budget).
+         2. Strategic Frameworks: Explaining the 'why' behind structure (Project vs. Product).
+         3. Company Deep Dives: Interactive tabs for the 5 retailers with specific Org archetypes.
+         4. Department Explorer: A functional breakdown of a modern Retail IT unit.
+         The structure is designed to move from Macro (Market) to Micro (Department) to facilitate Exec decision making.
+    -->
+    <!-- Visualization & Content Choices:
+         - Market Comparison -> Goal: Compare Scale -> Viz: Horizontal Bar Chart (Chart.js) -> Interaction: Filter by Metric.
+         - Talent Distribution -> Goal: Show Engineering density -> Viz: Stacked Bar/Donut (Chart.js).
+         - Org Structure -> Goal: Show Hierarchy -> Viz: Nested Accordion/Cards (HTML/CSS) -> Interaction: Expand/Collapse.
+         - Tech Stack Focus -> Goal: Highlight Priorities -> Viz: Radar Chart (Chart.js).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f5f5f0; color: #334155; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            height: 350px; 
+            max-height: 400px;
+        }
+        .nav-item.active { 
+            background-color: #e2e8f0; 
+            border-left: 4px solid #475569;
+            font-weight: 600;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        /* Custom Scrollbar for side navigation */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .org-line {
+            border-left: 2px solid #cbd5e1;
+            margin-left: 1.25rem;
+            padding-left: 1.5rem;
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-white border-r border-gray-200 flex-shrink-0 hidden md:flex flex-col h-full">
+        <div class="p-6 border-b border-gray-100">
+            <h1 class="text-xl font-bold text-slate-800">Retail IT<br><span class="text-slate-500 font-light">Org Strategy</span></h1>
+            <p class="text-xs text-gray-400 mt-2">Executive Briefing Q4</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4 space-y-1" id="main-nav">
+            <!-- Nav items injected by JS -->
+        </nav>
+        <div class="p-4 border-t border-gray-100 bg-gray-50">
+            <p class="text-xs text-gray-500 italic">Data simulated for executive planning scenario.</p>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full bg-white z-50 border-b p-4 flex justify-between items-center shadow-sm">
+        <h1 class="font-bold text-slate-800">Retail IT Org Report</h1>
+        <button id="mobile-menu-btn" class="text-slate-600 px-2 py-1 border rounded">Menu</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto h-full p-4 md:p-8 pt-20 md:pt-8 w-full" id="main-content">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden" onclick="toggleMobileMenu()">
+        <div class="bg-white w-64 h-full p-4" onclick="event.stopPropagation()">
+            <h2 class="font-bold text-lg mb-4">Navigation</h2>
+            <nav id="mobile-nav-list" class="space-y-2"></nav>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA STORE ---
+        // Simulating data for 5 Top Retailers: Walmart, Amazon (Retail), Target, Home Depot, Costco
+        const reportData = {
+            overview: {
+                title: "Executive Summary: The State of Retail IT",
+                intro: "This report analyzes the IT organizational structures, headcount distribution, and strategic focus of five global retail leaders. As we prepare our own organizational buildout, understanding these archetypes is critical. The industry is shifting heavily from 'Project-based' IT to 'Product-led' engineering organizations, increasing the ratio of engineers to managers.",
+                metrics: {
+                    avgITSpend: "1.8% - 3.5% of Revenue",
+                    avgEngRatio: "65% Engineering / 35% Ops & Admin",
+                    keyTrend: "Vertical Vertical Integration (Supply Chain ownership)"
+                }
+            },
+            companies: [
+                {
+                    id: "walmart",
+                    name: "Walmart Global Tech",
+                    style: "Hub & Spoke / Hybrid",
+                    headcount_est: "25,000+",
+                    focus: ["Supply Chain AI", "Cloud Native (Tri-Cloud)", "Data Commercialization (Luminate)"],
+                    structure_desc: "Highly centralized 'Global Tech' division that services all banners. Organized by Customer Journeys (e.g., 'Replenishment', 'Checkout'). Heavy investment in regional tech hubs (Bentonville, Bangalore, Silicon Valley).",
+                    it_spend_percent: 2.8,
+                    engineer_ratio: 70
+                },
+                {
+                    id: "amazon",
+                    name: "Amazon Retail / AWS",
+                    style: "Decentralized (Two-Pizza Teams)",
+                    headcount_est: "70,000+ (Retail Sys only)",
+                    focus: ["Robotics", "Just Walk Out", "Personalization Engine"],
+                    structure_desc: "Extreme decentralization. Small, autonomous teams own the entire stack (Dev + Ops). No central 'QA' department; engineers own quality. Heavy duplication of services to maximize speed of innovation.",
+                    it_spend_percent: 4.2,
+                    engineer_ratio: 85
+                },
+                {
+                    id: "target",
+                    name: "Target Tech",
+                    style: "Product Model (Dojo)",
+                    headcount_est: "5,000+",
+                    focus: ["Guest Experience", "Loyalty (Circle)", "Store-as-Hub"],
+                    structure_desc: "Famous for the 'Dojo' model—immersive learning centers. Shifted from outsourced to 80% in-house. Strong separation between 'Product' (Business owners) and 'Engineering' (Tech execution).",
+                    it_spend_percent: 2.1,
+                    engineer_ratio: 60
+                },
+                {
+                    id: "homedepot",
+                    name: "The Home Depot",
+                    style: "Interconnected Retail",
+                    headcount_est: "6,000+",
+                    focus: ["Pro Ecosystem", "Handheld Devices (HD Phones)", "Search & Nav"],
+                    structure_desc: "Vertical alignment around the 'Interconnected' strategy. IT is structured to bridge the gap between online and in-store, with heavy emphasis on proprietary hardware/software for store associates.",
+                    it_spend_percent: 2.4,
+                    engineer_ratio: 55
+                },
+                {
+                    id: "costco",
+                    name: "Costco IT",
+                    style: "Modernization / Lean",
+                    headcount_est: "1,500+",
+                    focus: ["Logistics", "Membership Systems", "Legacy Modernization"],
+                    structure_desc: "Traditionally lean and conservative. Currently undergoing a massive modernization effort (SAP migration, e-com revamp). Org chart is flatter, more functional (Infrastructure, Apps, Security).",
+                    it_spend_percent: 1.2,
+                    engineer_ratio: 40
+                }
+            ],
+            department_template: {
+                title: "Recommended Dept Buildout",
+                desc: "Based on the analysis of these top performers, this is the recommended high-level structure for a modern Retail IT organization.",
+                sections: [
+                    {
+                        role: "CTO / CIO",
+                        sub: "Strategic alignment, Board relations, CapEx mgmt",
+                        children: [
+                            {
+                                role: "VP of Product Engineering",
+                                sub: "Customer facing apps, E-com, Loyalty",
+                                detail: "Agile Pods: 1 PM, 1 Designer, 4-6 Engineers"
+                            },
+                            {
+                                role: "VP of Enterprise Systems",
+                                sub: "ERP, HRIS, Finance, Legal",
+                                detail: "Mix of SaaS managers and Integration specialists"
+                            },
+                            {
+                                role: "VP of Supply Chain Tech",
+                                sub: "WMS, TMS, Inventory Logic",
+                                detail: "High availability, Real-time data focus"
+                            },
+                            {
+                                role: "CISO (Security)",
+                                sub: "GRC, SecOps, IAM",
+                                detail: "Independent reporting line often required"
+                            },
+                            {
+                                role: "VP of Infrastructure & Cloud",
+                                sub: "SRE, Cloud FinOps, Networking",
+                                detail: "Platform Engineering approach (Internal Developer Platform)"
+                            }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // --- APP STATE ---
+        let state = {
+            currentView: 'dashboard',
+            selectedCompany: 'walmart'
+        };
+
+        // --- NAVIGATION LOGIC ---
+        function renderNav() {
+            const navItems = [
+                { id: 'dashboard', label: 'Dashboard & Benchmarks' },
+                { id: 'structure', label: 'Org Structure Deep Dive' },
+                { id: 'buildout', label: 'Dept Buildout Model' }
+            ];
+
+            const navContainer = document.getElementById('main-nav');
+            const mobileNavContainer = document.getElementById('mobile-nav-list');
+            
+            let html = '';
+            navItems.forEach(item => {
+                const activeClass = state.currentView === item.id ? 'active text-slate-800' : 'text-slate-600 hover:bg-gray-50';
+                html += `
+                    <button onclick="setView('${item.id}')" class="nav-item w-full text-left px-6 py-3 text-sm font-medium transition-colors ${activeClass}">
+                        ${item.label}
+                    </button>
+                `;
+            });
+
+            navContainer.innerHTML = html;
+            mobileNavContainer.innerHTML = html;
+        }
+
+        function setView(viewId) {
+            state.currentView = viewId;
+            renderNav();
+            renderContent();
+            toggleMobileMenu(false); // Close mobile menu if open
+        }
+
+        function toggleMobileMenu(forceState) {
+            const menu = document.getElementById('mobile-menu');
+            if (forceState !== undefined) {
+                if (!forceState) menu.classList.add('hidden');
+                else menu.classList.remove('hidden');
+            } else {
+                menu.classList.toggle('hidden');
+            }
+        }
+
+        // --- CONTENT RENDERING ---
+        function renderContent() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = ''; // Clear current content
+
+            if (state.currentView === 'dashboard') {
+                renderDashboard(main);
+            } else if (state.currentView === 'structure') {
+                renderStructure(main);
+            } else if (state.currentView === 'buildout') {
+                renderBuildout(main);
+            }
+        }
+
+        // --- VIEW: DASHBOARD ---
+        function renderDashboard(container) {
+            container.innerHTML = `
+                <div class="max-w-6xl mx-auto space-y-8">
+                    <div class="space-y-2">
+                        <h2 class="text-3xl font-bold text-slate-800">${reportData.overview.title}</h2>
+                        <p class="text-slate-600 leading-relaxed max-w-3xl">${reportData.overview.intro}</p>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="card p-6 border-t-4 border-indigo-500">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Avg IT Spend</h3>
+                            <p class="text-3xl font-bold text-slate-800 mt-2">${reportData.overview.metrics.avgITSpend}</p>
+                            <p class="text-sm text-gray-400 mt-1">benchmark vs Revenue</p>
+                        </div>
+                        <div class="card p-6 border-t-4 border-emerald-500">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Talent Ratio</h3>
+                            <p class="text-3xl font-bold text-slate-800 mt-2">${reportData.overview.metrics.avgEngRatio}</p>
+                            <p class="text-sm text-gray-400 mt-1">Builders vs. Managers</p>
+                        </div>
+                        <div class="card p-6 border-t-4 border-amber-500">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Top Strategic Trend</h3>
+                            <p class="text-xl font-bold text-slate-800 mt-2">${reportData.overview.metrics.keyTrend}</p>
+                            <p class="text-sm text-gray-400 mt-1">Full stack ownership</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Area -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Chart 1: Spend Comparison -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4">Estimated IT Spend (% of Revenue)</h3>
+                            <div class="chart-container">
+                                <canvas id="spendChart"></canvas>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-4 text-center">Note: Amazon spend higher due to AWS/R&D blending.</p>
+                        </div>
+
+                        <!-- Chart 2: Engineering Ratio -->
+                        <div class="card p-6">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4">Engineering Focus Score</h3>
+                            <div class="chart-container">
+                                <canvas id="ratioChart"></canvas>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-4 text-center">Higher score indicates fewer middle managers/admin.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-8 bg-slate-800 text-white">
+                        <h3 class="text-xl font-bold mb-2">Why this matters for us</h3>
+                        <p class="text-slate-300">
+                            The market leaders are moving away from traditional "Plan-Build-Run" silos. They are adopting vertical "Product Teams" that own a business capability (e.g., Inventory) from code to customer. To compete, our buildout must prioritize <strong>engineering velocity</strong> over administrative control.
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            // Initialize Charts
+            initDashboardCharts();
+        }
+
+        function initDashboardCharts() {
+            const ctx1 = document.getElementById('spendChart').getContext('2d');
+            const ctx2 = document.getElementById('ratioChart').getContext('2d');
+
+            // Data extraction
+            const labels = reportData.companies.map(c => c.name.split(' ')[0]);
+            const spendData = reportData.companies.map(c => c.it_spend_percent);
+            const ratioData = reportData.companies.map(c => c.engineer_ratio);
+
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '% of Revenue',
+                        data: spendData,
+                        backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                        borderColor: 'rgb(99, 102, 241)',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            new Chart(ctx2, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Engineering Density',
+                        data: ratioData,
+                        fill: true,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        pointBackgroundColor: 'rgb(16, 185, 129)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(16, 185, 129)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { display: false },
+                            suggestedMin: 30,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- VIEW: ORG STRUCTURE ---
+        function renderStructure(container) {
+            // Filter Selector
+            const companyButtons = reportData.companies.map(c => 
+                `<button onclick="selectCompany('${c.id}')" class="px-4 py-2 text-sm rounded-full border transition-colors ${state.selectedCompany === c.id ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}">${c.name.split(' ')[0]}</button>`
+            ).join(' ');
+
+            const current = reportData.companies.find(c => c.id === state.selectedCompany);
+
+            container.innerHTML = `
+                <div class="max-w-6xl mx-auto space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">Organizational Archetypes</h2>
+                            <p class="text-sm text-gray-500">Select a retailer to analyze their operational model.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-2 pb-4">
+                        ${companyButtons}
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Company Profile -->
+                        <div class="card p-6 lg:col-span-1 border-t-4 border-slate-600 h-fit">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-1">${current.name}</h3>
+                            <span class="inline-block bg-slate-100 text-slate-800 text-xs px-2 py-1 rounded font-semibold mb-4">${current.style}</span>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase font-bold">Est. Headcount</p>
+                                    <p class="font-mono text-lg">${current.headcount_est}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase font-bold">Strategy Desc.</p>
+                                    <p class="text-sm text-gray-700 leading-relaxed">${current.structure_desc}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 uppercase font-bold mb-2">Key Tech Focus</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${current.focus.map(f => `<span class="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded border border-blue-100">${f}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Org Visualization (Canvas) -->
+                        <div class="card p-6 lg:col-span-2 flex flex-col">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4">Structure Visualization</h3>
+                            <div class="flex-1 bg-slate-50 rounded border border-slate-100 p-4 flex items-center justify-center">
+                                <div class="chart-container">
+                                    <canvas id="structureChart"></canvas>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2 text-center">Relative resource allocation by functional area.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            initStructureChart(current);
+        }
+
+        function selectCompany(id) {
+            state.selectedCompany = id;
+            renderStructure(document.getElementById('main-content'));
+        }
+
+        function initStructureChart(companyData) {
+            const ctx = document.getElementById('structureChart').getContext('2d');
+            
+            // Simulating internal breakdowns based on company archetype
+            let dataValues;
+            let labels = ['Supply Chain', 'E-Commerce/App', 'Store Ops/POS', 'Data/AI', 'Infra/Security', 'Corporate'];
+            
+            if(companyData.id === 'walmart') {
+                dataValues = [30, 20, 15, 20, 10, 5]; // Heavy supply chain & Data
+            } else if (companyData.id === 'amazon') {
+                 dataValues = [25, 35, 5, 25, 10, 0]; // Heavy E-com & Data, low Store Ops (relatively)
+            } else if (companyData.id === 'homedepot') {
+                 dataValues = [25, 15, 30, 10, 10, 10]; // Heavy Store Ops
+            } else {
+                 dataValues = [20, 20, 20, 10, 15, 15]; // Generic/Balanced
+            }
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: dataValues,
+                        backgroundColor: [
+                            '#4f46e5', // Indigo
+                            '#06b6d4', // Cyan
+                            '#f59e0b', // Amber
+                            '#10b981', // Emerald
+                            '#64748b', // Slate
+                            '#e2e8f0'  // Light Grey
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' }
+                    }
+                }
+            });
+        }
+
+        // --- VIEW: BUILDOUT MODEL ---
+        function renderBuildout(container) {
+            const tpl = reportData.department_template;
+            
+            function renderNode(node) {
+                let html = `
+                    <div class="mb-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 mt-1 mr-2">
+                                <div class="w-2 h-2 rounded-full bg-slate-400"></div>
+                            </div>
+                            <div class="flex-1 bg-white border border-gray-200 rounded p-3 hover:border-indigo-300 transition-colors cursor-default group">
+                                <h4 class="font-bold text-slate-800 text-sm group-hover:text-indigo-700">${node.role}</h4>
+                                <p class="text-xs text-gray-500">${node.sub}</p>
+                                ${node.detail ? `<div class="mt-2 pt-2 border-t border-gray-100 text-xs text-indigo-600 font-medium">${node.detail}</div>` : ''}
+                            </div>
+                        </div>
+                `;
+                
+                if (node.children) {
+                    html += `<div class="org-line mt-2 space-y-4">`;
+                    node.children.forEach(child => {
+                        html += renderNode(child);
+                    });
+                    html += `</div>`;
+                }
+                
+                html += `</div>`;
+                return html;
+            }
+
+            container.innerHTML = `
+                <div class="max-w-4xl mx-auto">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-slate-800">${tpl.title}</h2>
+                        <p class="text-slate-600 mt-2">${tpl.desc}</p>
+                    </div>
+
+                    <div class="card p-8 bg-slate-50 border border-slate-200">
+                        <h3 class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-6">Hierarchy & Accountability Blueprint</h3>
+                        
+                        <!-- Recursive Org Renderer -->
+                        <div class="org-chart-root">
+                            ${tpl.sections.map(node => renderNode(node)).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-indigo-50 p-4 rounded border border-indigo-100">
+                            <h4 class="font-bold text-indigo-800 text-sm mb-2">Key Recommendation 1</h4>
+                            <p class="text-xs text-indigo-700">Separate "Infrastructure" from "Enterprise IT". Modern platform engineering requires software skills, not just sysadmin skills.</p>
+                        </div>
+                        <div class="bg-indigo-50 p-4 rounded border border-indigo-100">
+                            <h4 class="font-bold text-indigo-800 text-sm mb-2">Key Recommendation 2</h4>
+                            <p class="text-xs text-indigo-700">Embed Product Managers directly with Engineering Pods. Do not create a separate "PMO" silo that slows down delivery.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- INIT ---
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileMenu());
+        
+        // Initial Render
+        renderNav();
+        renderContent();
+
+    </script>
+</body>
+</html>
